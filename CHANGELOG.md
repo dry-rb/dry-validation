@@ -24,7 +24,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 
 ### Changed
 
-- Require dry-schema 1.17 or later. This version includes fixes needed for Hanami 3.1's i18n integration with validation contracts. (@timriley in #751)
+- Require dry-schema 1.17 or later. This version includes enhancements needed for Hanami 3.1's i18n integration with validation contracts. (@timriley in #751)
 - Set minimum Ruby version to 3.3. (@timriley)
 
 [1.12.0](https://github.com/dry-rb/dry-validation/compare/v1.11.1...v1.12.0)
