@@ -8,6 +8,15 @@ and this project adheres to [Break Versioning](https://www.taoensso.com/break-ve
 ## [Unreleased]
 
 
+## [1.12.0] - 2026-12-12
+
+### Changed
+
+- Require dry-schema 1.17 or later. This version includes fixes needed for Hanami 3.1's i18n integration with validation contracts. (@timriley in #751)
+- Set minimum Ruby version to 3.3. (@timriley)
+
+[Compare v1.11.1...v1.12.0](https://github.com/dry-rb/dry-validation/compare/v1.11.1...v1.12.0)
+
 ## [1.11.1] - 2025-01-21
 
 

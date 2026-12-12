@@ -33,7 +33,7 @@ Gem::Specification.new do |spec|
   spec.add_runtime_dependency "concurrent-ruby", "~> 1.0"
   spec.add_runtime_dependency "dry-core", "~> 1.1"
   spec.add_runtime_dependency "dry-initializer", "~> 3.2"
-  spec.add_runtime_dependency "dry-schema", "~> 1.14"
+  spec.add_runtime_dependency "dry-schema", "~> 1.17"
   spec.add_runtime_dependency "zeitwerk", "~> 2.6"
   spec.add_development_dependency "bundler"
   spec.add_development_dependency "rake"
