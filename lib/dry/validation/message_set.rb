@@ -86,6 +86,7 @@ module Dry
           msg = err.evaluate(locale: locale, full: options[:full])
           messages[idx] = msg
         end
+        @to_h = nil
         to_h
         self
       end
