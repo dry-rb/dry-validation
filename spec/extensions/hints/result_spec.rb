@@ -55,6 +55,24 @@ RSpec.describe Dry::Validation::Result do
         expect(result.messages.to_h).to eql(name: ["must be filled", "length must be within 2 - 4"])
       end
 
+      it "keeps a rule failure on another key exactly once when hints are disabled" do
+        contract = Dry::Validation.Contract do
+          params do
+            required(:name).filled(:string, min_size?: 2)
+            required(:email).filled(:string)
+          end
+
+          rule(:email) { key.failure("is taken") }
+        end
+
+        result = contract.(name: "", email: "a@example.org")
+
+        expect(result.messages(hints: false).to_h)
+          .to eql(name: ["must be filled"], email: ["is taken"])
+        expect(result.messages(hints: false, full: true).to_h)
+          .to eql(name: ["name must be filled"], email: ["email is taken"])
+      end
+
       describe "yaml translations backend" do
         let(:yaml_messages) do
           <<~HEREDOC

@@ -33,6 +33,19 @@ RSpec.describe Dry::Validation::Result do
       end
     end
 
+    it "keeps rule failures when the number of schema errors changes" do
+      missing = Dry::Schema::Message.new(text: "is missing", path: [:name], predicate: :key?, input: {})
+      allow(params).to receive(:message_set).with(hash_including(full: true)).and_return([missing])
+      resolver = Dry::Validation::Contract.new(schema: proc {}).message_resolver
+
+      result = described_class.new(params) do |r|
+        r.add_error(resolver.(message: "is invalid", path: [:email], tokens: {}))
+      end
+
+      expect(result.errors(full: true).to_h).to eql(name: ["is missing"], email: ["email is invalid"])
+      expect(result.errors.to_h).to eql(email: ["is invalid"])
+    end
+
     describe "#[]" do
       it "returns error messages for the provided key" do
         expect(errors[:email]).to eql(["email error"])

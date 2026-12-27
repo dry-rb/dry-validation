@@ -25,7 +25,7 @@ module Dry
       # @api private
       def initialize(messages, options = EMPTY_HASH)
         @locale = options[:locale]
-        @source_messages = options.fetch(:source) { messages.dup }
+        @source_messages = messages.dup
         super
       end
 
@@ -38,8 +38,8 @@ module Dry
         return self if new_options.empty? && other.eql?(messages)
 
         self.class.new(
-          other | select { |err| err.is_a?(Message) },
-          options.merge(source: source_messages, **new_options)
+          other | source_messages.grep(Message),
+          options.merge(new_options)
         ).freeze
       end
 
