@@ -25,10 +25,10 @@ jobs:
         with:
           persist-credentials: false
 
-      - name: Set up Ruby 4.0
-        uses: ruby/setup-ruby@d04e0ade5751d863a3a446549819cebffb0a6973 # v1.349.0 # zizmor: ignore[cache-poisoning]
+      - name: Set up Ruby 4.1
+        uses: ruby/setup-ruby@34b365e1e32b15356c6b9ac5c747c8bcfc9ffd5b # v1.353.0 # zizmor: ignore[cache-poisoning]
         with:
-          ruby-version: 4.0
+          ruby-version: 4.1
           bundler-cache: true
 
       - name: Run RuboCop

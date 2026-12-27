@@ -24,13 +24,13 @@ jobs:
       fail-fast: false
       matrix:
         ruby:
+          - "4.1"
           - "4.0"
           - "3.4"
           - "3.3"
-          - "4.1.0-preview2"
           - "jruby"
         include:
-          - ruby: "4.0"
+          - ruby: "4.1"
             coverage: "true"
     env:
       COVERAGE: ${{ matrix.coverage }}
@@ -42,7 +42,7 @@ jobs:
       - name: Install package dependencies
         run: "[ -e $APT_DEPS ] || sudo apt-get install -y --no-install-recommends $APT_DEPS"
       - name: Set up Ruby
-        uses: ruby/setup-ruby@d04e0ade5751d863a3a446549819cebffb0a6973 # v1.349.0 # zizmor: ignore[cache-poisoning]
+        uses: ruby/setup-ruby@34b365e1e32b15356c6b9ac5c747c8bcfc9ffd5b # v1.353.0 # zizmor: ignore[cache-poisoning]
         with:
           ruby-version: ${{ matrix.ruby }}
           bundler-cache: true
