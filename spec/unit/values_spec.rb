@@ -82,6 +82,10 @@ RSpec.describe Dry::Validation::Values do
       expect(values.key?([:phones, 1])).to be(true)
     end
 
+    it "returns false for a member of a scalar array element" do
+      expect(values.key?([:phones, 0, :number])).to be(false)
+    end
+
     it "returns false when a path to an array element is not present" do
       expect(values.key?([:phones, 5])).to be(false)
     end

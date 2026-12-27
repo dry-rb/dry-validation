@@ -71,6 +71,83 @@ RSpec.describe Dry::Validation::Contract, "Rule#each" do
     end
   end
 
+  context "with a member path inside an array" do
+    let(:contract_class) do
+      Class.new(Dry::Validation::Contract) do
+        params do
+          optional(:contacts).array(:hash) do
+            required(:name).filled(:string)
+            optional(:email).filled(:string)
+            optional(:address).hash { required(:city).filled(:string) }
+            optional(:phones).array(:hash) { required(:number).filled(:string) }
+          end
+        end
+
+        rule("contacts[].email").each do |index:, context:|
+          context[:emails] ||= []
+          context[:emails] << [index, value]
+          key.failure("invalid email") unless value.include?("@")
+        end
+      end
+    end
+
+    it "provides the member value and reports failures at the indexed key" do
+      result = contract.(contacts: [{name: "Jane", email: "jane@example.org"}, {name: "John", email: "oops"}])
+
+      expect(result.context[:emails]).to eql([[0, "jane@example.org"], [1, "oops"]])
+      expect(result.errors.to_h).to eql(contacts: {1 => {email: ["invalid email"]}})
+    end
+
+    it "skips missing or invalid members but still checks siblings of invalid fields" do
+      result = contract.(contacts: [12, {name: "Jo"}, {name: "Bo", email: ""}, {name: "", email: "bad"}])
+
+      expect(result.context[:emails]).to eql([[3, "bad"]])
+      expect(result.errors.to_h).to eql(
+        contacts: {
+          0 => ["must be a hash"],
+          2 => {email: ["must be filled"]},
+          3 => {name: ["must be filled"], email: ["invalid email"]}
+        }
+      )
+    end
+
+    it "supports macros on a nested member without traversing malformed parents" do
+      contract_class.register_macro(:city) do |index:|
+        key.failure("invalid city at #{index}") if value == "unknown"
+      end
+      contract_class.rule("contacts[].address.city").each(:city)
+
+      result = contract.(contacts: [{name: "Jo", address: 42}, {name: "Bo", address: {city: "unknown"}}])
+      expect(result.errors.to_h).to eql(
+        contacts: {
+          0 => {address: ["must be a hash"]},
+          1 => {address: {city: ["invalid city at 1"]}}
+        }
+      )
+    end
+
+    it "does not run the block for absent, empty or invalid arrays" do
+      expect(contract.({}).context[:emails]).to be_nil
+      expect(contract.(contacts: []).context[:emails]).to be_nil
+      expect(contract.(contacts: 1).errors.to_h).to eql(contacts: ["must be an array"])
+    end
+
+    it "passes a collection-valued member to the rule as a whole" do
+      contract_class.rule("contacts[].phones").each do
+        key.failure("too many") if value.size > 1
+      end
+
+      result = contract.(contacts: [{name: "Jo", phones: [{number: "1"}, {number: "2"}]}])
+      expect(result.errors.to_h).to eql(contacts: {0 => {phones: ["too many"]}})
+    end
+
+    it "rejects ambiguous paths with multiple array markers" do
+      expect {
+        contract_class.rule("contacts[].phones[].number").each { key.failure("invalid") }
+      }.to raise_error(Dry::Validation::InvalidKeysError, /multiple array markers/)
+    end
+  end
+
   context "using a simple macro" do
     let(:contract_class) do
       Class.new(Dry::Validation::Contract) do
