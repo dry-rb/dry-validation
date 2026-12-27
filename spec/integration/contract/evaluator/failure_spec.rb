@@ -25,6 +25,37 @@ RSpec.describe Dry::Validation::Evaluator do
     end
   end
 
+  context "when a rule reads the errors collected so far" do
+    it "returns the error text even if a later rule already read the hash" do
+      contract_class.rule(:email) { key.failure("is invalid") }
+      contract_class.rule { result.errors.to_h }
+
+      expect(contract.(email: "foo").errors.to_h).to eql(email: ["is invalid"])
+    end
+
+    it "keeps each translated message with its metadata" do
+      contract_class.config.messages.load_paths << SPEC_ROOT.join("fixtures/messages/errors.en.yml")
+
+      contract_class.rule(:email) do
+        key.failure(text: :invalid, code: 101)
+        key.failure({text: :taken, code: 102}, email: value)
+      end
+
+      contract_class.rule do |context:|
+        context[:earlier] = result.errors.to_h
+      end
+
+      result = contract.(email: "foo")
+      messages = [
+        {text: "oh noez bad email", code: 101},
+        {text: "looks like foo is taken", code: 102}
+      ]
+
+      expect(result.context[:earlier]).to eql(email: messages)
+      expect(result.errors.to_h).to eql(email: messages)
+    end
+  end
+
   context "setting key failures using via explicit path" do
     context "with a string message" do
       before do

@@ -81,13 +81,21 @@ module Dry
 
       # @api private
       def freeze
+        to_h
+        self
+      end
+
+      private
+
+      # A rule can read the hash before the result is finalized. Resolve messages
+      # before dry-schema combines them, keeping the originals for other locales.
+      def messages_map(messages = self.messages)
         source_messages.select { |err| err.respond_to?(:evaluate) }.each do |err|
           idx = messages.index(err) || source_messages.index(err)
           msg = err.evaluate(locale: locale, full: options[:full])
           messages[idx] = msg
         end
-        to_h
-        self
+        super
       end
     end
   end
