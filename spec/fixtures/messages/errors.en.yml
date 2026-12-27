@@ -18,5 +18,8 @@ en:
           wrong: "not right"
         age:
           toddler: "should be included in %{list}"
+          choices:
+            text: "must be in %{list}"
+            hint: "try %{list}"
         small_integers:
           too_big: "is too big!"

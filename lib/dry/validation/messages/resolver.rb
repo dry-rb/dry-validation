@@ -61,7 +61,8 @@ module Dry
         # rubocop:disable Metrics/PerceivedComplexity
         def message(rule, path:, tokens: EMPTY_HASH, locale: nil, full: false)
           keys = path.to_a.compact
-          msg_opts = tokens.merge(locale: locale || messages.default_locale)
+          # Backends can interpolate metadata during lookup, before rendering the text.
+          msg_opts = parse_tokens(tokens).merge(locale: locale || messages.default_locale)
 
           if keys.empty?
             template, meta = messages["rules.#{rule}", msg_opts.merge(path: keys)]
@@ -81,8 +82,7 @@ module Dry
             STR
           end
 
-          parsed_tokens = parse_tokens(msg_opts)
-          text = template.(template.data(parsed_tokens))
+          text = template.(template.data(msg_opts))
 
           [message_text(text, path: path, locale: locale, full: full), meta]
         end
