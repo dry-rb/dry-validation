@@ -8,6 +8,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 
 ### Added
 
+- Support member paths such as `rule("contacts[].email").each` with failures reported at each indexed member. (@nateEc, #607)
+
 ### Changed
 
 ### Deprecated

@@ -67,10 +67,10 @@ module Dry
         Schema::Path[key].reduce(hash) do |a, e|
           if e.is_a?(::Array)
             return e.all? { |k| key?(k, a) }
-          elsif (e.is_a?(::Symbol) && a.is_a?(::Array)) || a.nil? || a.is_a?(::String)
-            return false
+          elsif a.is_a?(::Array)
+            return false unless e.is_a?(::Integer) && e >= 0 && e < a.size
           else
-            return false unless a.is_a?(::Array) ? (e >= 0 && e < a.size) : a.key?(e)
+            return false unless a.respond_to?(:key?) && a.key?(e)
           end
 
           a[e]
