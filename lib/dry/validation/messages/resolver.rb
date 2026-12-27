@@ -61,10 +61,10 @@ module Dry
         # rubocop:disable Metrics/PerceivedComplexity
         def message(rule, path:, tokens: EMPTY_HASH, locale: nil, full: false)
           keys = path.to_a.compact
-          msg_opts = tokens.merge(path: keys, locale: locale || messages.default_locale)
+          msg_opts = tokens.merge(locale: locale || messages.default_locale)
 
           if keys.empty?
-            template, meta = messages["rules.#{rule}", msg_opts]
+            template, meta = messages["rules.#{rule}", msg_opts.merge(path: keys)]
           else
             template, meta = messages[rule, msg_opts.merge(path: keys.join(DOT))]
             template, meta = messages[rule, msg_opts.merge(path: keys.last)] unless template
@@ -81,7 +81,7 @@ module Dry
             STR
           end
 
-          parsed_tokens = parse_tokens(tokens)
+          parsed_tokens = parse_tokens(msg_opts)
           text = template.(template.data(parsed_tokens))
 
           [message_text(text, path: path, locale: locale, full: full), meta]

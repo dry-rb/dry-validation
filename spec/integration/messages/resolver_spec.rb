@@ -156,10 +156,19 @@ RSpec.describe Dry::Validation::Messages::Resolver, "#message" do
   end
 
   context "using :i18n" do
+    let(:locale) { :en }
+
     before do
       contract_class.config.messages.backend = :i18n
     end
 
     include_context "resolving"
+
+    it "uses the requested locale even if the tokens contain a locale" do
+      contract_class.config.messages.load_paths << SPEC_ROOT.join("fixtures/messages/errors.pl.yml")
+
+      expect(resolver.message(:invalid, path: [:email], tokens: {locale: :pl}, locale: :en))
+        .to eql(["oh noez bad email", {}])
+    end
   end
 end
