@@ -190,4 +190,29 @@ RSpec.describe Dry::Validation::Contract, "#call" do
       expect(result.errors.to_h).to eq(expected)
     end
   end
+
+  context "when errors are converted to a hash inside a rule" do
+    subject(:contract) do
+      Class.new(Dry::Validation::Contract) do
+        params do
+          required(:last_name).filled(:string)
+          optional(:birthday).maybe(:date)
+        end
+
+        rule(:birthday) do
+          key.failure("wrong date")
+        end
+
+        rule(:last_name) do
+          result.errors.to_h
+        end
+      end.new
+    end
+
+    it "returns evaluated messages" do
+      result = contract.(last_name: "Last", birthday: "2020-01-05")
+
+      expect(result.errors.to_h).to eql(birthday: ["wrong date"])
+    end
+  end
 end
