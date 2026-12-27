@@ -52,6 +52,7 @@ module Dry
       # @api private
       def add(message)
         @empty = nil
+        @to_h = nil
         source_messages << message
         messages << message
         self

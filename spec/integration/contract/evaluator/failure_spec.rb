@@ -33,6 +33,19 @@ RSpec.describe Dry::Validation::Evaluator do
       expect(contract.(email: "foo").errors.to_h).to eql(email: ["is invalid"])
     end
 
+    it "renders failures added after the first read" do
+      contract_class.rule(:email) { key.failure("is invalid") }
+      contract_class.rule do
+        result.errors.to_h
+        base.failure("another failure")
+      end
+
+      errors = contract.(email: "foo").errors
+
+      expect(errors.to_h).to eql(email: ["is invalid"], nil => ["another failure"])
+      expect(errors.map(&:text)).to eql(["is invalid", "another failure"])
+    end
+
     it "keeps each translated message with its metadata" do
       contract_class.config.messages.load_paths << SPEC_ROOT.join("fixtures/messages/errors.en.yml")
 
