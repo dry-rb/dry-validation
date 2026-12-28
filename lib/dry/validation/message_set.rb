@@ -37,9 +37,17 @@ module Dry
       def with(other, new_options = EMPTY_HASH)
         return self if new_options.empty? && other.eql?(messages)
 
+        # Keep the source messages aligned with the new messages: `other`
+        # replaces the schema messages, so only the rule messages carry
+        # over from the source. Otherwise, when `other` drops a hint that
+        # is still in the source, `freeze` writes the evaluated rule
+        # message past the end of the messages array, duplicating it.
         self.class.new(
           other | select { |err| err.is_a?(Message) },
-          options.merge(source: source_messages, **new_options)
+          options.merge(
+            source: other | source_messages.select { |err| err.is_a?(Message) },
+            **new_options
+          )
         ).freeze
       end
 

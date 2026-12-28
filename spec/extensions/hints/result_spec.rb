@@ -89,4 +89,38 @@ RSpec.describe Dry::Validation::Result do
       end
     end
   end
+
+  context "with a hint and an unrelated rule failure" do
+    let(:schema) do
+      Class.new(Dry::Validation::Contract) do
+        params do
+          required(:name).filled(:string, min_size?: 2)
+          required(:email).filled(:string)
+        end
+
+        rule(:email) do
+          key.failure("is taken")
+        end
+      end.new
+    end
+
+    let(:input) { {name: "", email: "a@example.org"} }
+
+    describe "#messages" do
+      it "returns hints + error messages" do
+        expect(result.messages.to_h).to eql(
+          name: ["must be filled", "size cannot be less than 2"],
+          email: ["is taken"]
+        )
+      end
+
+      it "does not duplicate the rule failure when hints are disabled" do
+        expect(result.messages(hints: false).to_h).to eql(
+          name: ["must be filled"],
+          email: ["is taken"]
+        )
+        expect(result.messages(hints: false).to_h).to eql(result.errors.to_h)
+      end
+    end
+  end
 end
