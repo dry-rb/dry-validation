@@ -16,6 +16,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 
 ### Fixed
 
+- `Result#messages(hints: false)` no longer duplicates an unrelated rule failure when a hint is present
+
 ### Security
 
 [Unreleased]: https://github.com/dry-rb/dry-validation/compare/v1.12.0...main
