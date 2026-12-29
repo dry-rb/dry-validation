@@ -16,6 +16,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 
 ### Fixed
 
+- Use the requested locale and the same interpolation values for I18n rule text and metadata. ([#755](https://github.com/dry-rb/dry-validation/issues/755))
+
 ### Security
 
 [Unreleased]: https://github.com/dry-rb/dry-validation/compare/v1.12.0...main
