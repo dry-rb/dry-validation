@@ -6,6 +6,10 @@ pl:
       format: "ma nieprawidłowy format"
       rules:
         not_weekend: "to działa tylko w weekendy"
+        level:
+          unsupported:
+            text: "Wybierz z %{list}"
+            help: "Spróbuj %{list}"
         email:
           invalid: "oh nie zły email"
           taken: "wygląda, że %{email} jest zajęty"

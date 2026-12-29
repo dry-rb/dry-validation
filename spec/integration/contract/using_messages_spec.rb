@@ -98,6 +98,32 @@ RSpec.describe Dry::Validation::Contract do
     end
   end
 
+  it "uses the same locale and array tokens for I18n message text and metadata" do
+    contract = Class.new(Dry::Validation::Contract) do
+      config.messages.backend = :i18n
+      config.messages.load_paths += %w[en pl].map { |locale|
+        SPEC_ROOT.join("fixtures/messages/errors.#{locale}.yml").realpath
+      }
+
+      params do
+        required(:level).filled(:integer)
+      end
+
+      rule(:level) do
+        key.failure(:unsupported, locale: :pl, list: [1, 2], deep_interpolation: true)
+      end
+    end
+
+    result = contract.new.call(level: 3)
+
+    expect(result.errors(locale: :en).to_h).to eql(
+      level: [{text: "Choose from 1, 2", help: "Try 1, 2"}]
+    )
+    expect(result.errors(locale: :pl).to_h).to eql(
+      level: [{text: "Wybierz z 1, 2", help: "Spróbuj 1, 2"}]
+    )
+  end
+
   it "parses array tokens as a comma separated list" do
     contract = Class.new(Dry::Validation::Contract) do
       config.messages.load_paths << SPEC_ROOT.join("fixtures/messages/errors.en.yml").realpath
